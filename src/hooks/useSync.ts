@@ -63,6 +63,8 @@ export function useSync() {
       lastOpIdRef.current = op.id;
     }
 
+    const currentNetworkStatus = useRoomStore.getState().networkStatus;
+
     switch (op.type) {
       case 'ELEMENT_CREATE': {
         const el = op.payload as BoardElement;
@@ -80,7 +82,7 @@ export function useSync() {
       }
       case 'DANMAKU_SEND': {
         const danmaku = op.payload as DanmakuItem;
-        if (!networkStatus.isDegraded) {
+        if (!currentNetworkStatus.isDegraded) {
           addDanmaku(danmaku);
         }
         break;
@@ -108,7 +110,7 @@ export function useSync() {
         break;
       }
     }
-  }, [addElement, updateElement, deleteElement, addDanmaku, setActiveBroadcast, addUser, removeUser, showToast, networkStatus.isDegraded]);
+  }, [addElement, updateElement, deleteElement, addDanmaku, setActiveBroadcast, addUser, removeUser, showToast]);
 
   const measureNetwork = useCallback(async () => {
     const rtt = await networkSimulator.measureRtt();
@@ -372,7 +374,12 @@ export function useSync() {
     const userId = userIdRef.current;
     const roomId = roomIdRef.current;
     const currentUser = useRoomStore.getState().currentUser;
-    if (!userId || !roomId || !currentUser || networkStatus.isDegraded) return;
+    const currentNetworkStatus = useRoomStore.getState().networkStatus;
+    if (!userId || !roomId || !currentUser) return;
+    if (currentNetworkStatus.isDegraded) {
+      showToast('网络较差，弹幕已暂停', 'warning');
+      return;
+    }
 
     const danmaku: DanmakuItem = {
       id: genId('dm'),
@@ -394,7 +401,7 @@ export function useSync() {
     } catch (e) {
       // ignore
     }
-  }, [addDanmaku, networkStatus.isDegraded]);
+  }, [addDanmaku, showToast]);
 
   const sendBroadcast = useCallback(async (content: string) => {
     const userId = userIdRef.current;

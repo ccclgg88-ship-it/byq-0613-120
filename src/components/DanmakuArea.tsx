@@ -9,10 +9,9 @@ interface VisibleDanmaku extends DanmakuItem {
   startTime: number;
 }
 
-const MAX_VISIBLE = 15;
-const CONTAINER_HEIGHT = 320;
-const TRACK_HEIGHT = 32;
-const TRACK_COUNT = Math.floor(CONTAINER_HEIGHT / TRACK_HEIGHT);
+const MAX_VISIBLE = 20;
+const TRACK_HEIGHT = 36;
+const TRACK_COUNT = 12;
 
 export default function DanmakuArea() {
   const danmakuList = useRoomStore((s) => s.danmakuList);
@@ -103,7 +102,6 @@ export default function DanmakuArea() {
     <div
       ref={containerRef}
       className="absolute inset-0 pointer-events-none overflow-hidden z-10"
-      style={{ height: CONTAINER_HEIGHT }}
     >
       {visibleDanmaku.map((d) => {
         const elapsed = performance.now() - d.startTime;

@@ -17,6 +17,8 @@ export default function EntryPage() {
   const [nickname, setNickname] = useState('');
   const [roomCount, setRoomCount] = useState(0);
   const [loading, setLoading] = useState(false);
+  
+  const TEST_ROOM_ID = 'test_salon_001';
 
   useEffect(() => {
     if (roomId.trim()) {
@@ -121,6 +123,12 @@ export default function EntryPage() {
                 e.target.style.boxShadow = 'none';
               }}
             />
+            <button
+              onClick={() => setRoomId(TEST_ROOM_ID)}
+              className="mt-2 text-xs text-purple-400 hover:text-purple-300 transition-colors"
+            >
+              点击使用测试房间: {TEST_ROOM_ID}
+            </button>
           </div>
 
           <div>
@@ -150,10 +158,28 @@ export default function EntryPage() {
         </div>
 
         {roomId.trim() && (
-          <p className="text-center text-sm text-[var(--text-muted)] mb-6">
+          <p className="text-center text-sm text-[var(--text-muted)] mb-4">
             当前 {roomCount}/30 人在房间
           </p>
         )}
+
+        <div className="flex gap-2 mb-4">
+          <button
+            onClick={() => {
+              mockRoomServer.getOrCreateRoom(TEST_ROOM_ID);
+              setRoomId(TEST_ROOM_ID);
+            }}
+            className="flex-1 py-1.5 text-xs font-medium rounded-lg bg-purple-500/10 border border-purple-500/30 text-purple-300 hover:bg-purple-500/20 transition-colors"
+          >
+            测试房间
+          </button>
+          <button
+            onClick={() => setRoomId('')}
+            className="px-3 py-1.5 text-xs font-medium rounded-lg bg-white/5 border border-white/10 text-white/50 hover:bg-white/10 transition-colors"
+          >
+            清空
+          </button>
+        </div>
 
         <div className="flex gap-3">
           <button
